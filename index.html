@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Regressor's Tale of Cultivation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #e4e4e4;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            border: 2px solid #ffd700;
+        }
+
+        h1 {
+            color: #ffd700;
+            font-size: 2.5em;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .regression-count {
+            color: #ff6b6b;
+            font-size: 1.2em;
+            margin-top: 10px;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid #4a90e2;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .panel h2 {
+            color: #4a90e2;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #4a90e2;
+            padding-bottom: 10px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px;
+            margin: 5px 0;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 5px;
+        }
+
+        .stat-label {
+            color: #a8dadc;
+        }
+
+        .stat-value {
+            color: #ffd700;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 25px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 10px 0;
+            border: 1px solid #4a90e2;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4a90e2, #63b3ed);
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        button {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #4a90e2, #2c5aa0);
+            border: 2px solid #63b3ed;
+            border-radius: 8px;
+            color: white;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        button:hover:not(:disabled) {
+            background: linear-gradient(135deg, #63b3ed, #4a90e2);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(74, 144, 226, 0.4);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .cultivation-btn {
+            grid-column: 1 / -1;
+            padding: 20px;
+            font-size: 1.2em;
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #1a1a2e;
+            border-color: #ffd700;
+        }
+
+        .cultivation-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, #ffed4e, #ffd700);
+        }
+
+        .regress-btn {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+            border-color: #ff6b6b;
+        }
+
+        .regress-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, #ee5a6f, #ff6b6b);
+        }
+
+        .realm-display {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), rgba(255, 215, 0, 0.05));
+            border-radius: 10px;
+            margin: 15px 0;
+            border: 2px solid #ffd700;
+        }
+
+        .realm-name {
+            font-size: 2em;
+            color: #ffd700;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.7);
+            margin-bottom: 10px;
+        }
+
+        .realm-stage {
+            font-size: 1.2em;
+            color: #63b3ed;
+        }
+
+        .upgrades {
+            display: grid;
+            gap: 10px;
+        }
+
+        .upgrade-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #4a90e2;
+        }
+
+        .upgrade-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .upgrade-name {
+            color: #63b3ed;
+            font-weight: bold;
+        }
+
+        .upgrade-cost {
+            color: #ffd700;
+        }
+
+        .upgrade-desc {
+            color: #a8dadc;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .upgrade-level {
+            color: #4a90e2;
+            font-size: 0.9em;
+        }
+
+        .log {
+            max-height: 200px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #4a90e2;
+        }
+
+        .log-entry {
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(74, 144, 226, 0.3);
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .special-effect {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .bonus-indicator {
+            display: inline-block;
+            padding: 2px 8px;
+            background: rgba(255, 107, 107, 0.3);
+            border-radius: 5px;
+            color: #ff6b6b;
+            font-size: 0.9em;
+            margin-left: 10px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #4a90e2;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #63b3ed;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚡ A Regressor's Tale of Cultivation ⚡</h1>
+            <p>Reborn once more, you seek to master the Dao</p>
+            <div class="regression-count">Regressions: <span id="regressionCount">0</span></div>
+        </header>
+
+        <div class="main-grid">
+            <div class="panel">
+                <h2>Cultivation Status</h2>
+                <div class="realm-display">
+                    <div class="realm-name" id="realmName">Mortal</div>
+                    <div class="realm-stage" id="realmStage">Stage 1</div>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Qi:</span>
+                    <span class="stat-value" id="qi">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Qi/sec:</span>
+                    <span class="stat-value" id="qiPerSec">0.0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Insights:</span>
+                    <span class="stat-value" id="insights">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Dao Fragments:</span>
+                    <span class="stat-value" id="daoFragments">0</span>
+                    <span class="bonus-indicator" id="daoBonus" style="display:none;">+0% Qi</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="realmProgress" style="width: 0%">0%</div>
+                </div>
+                <div class="button-grid">
+                    <button class="cultivation-btn" id="cultivateBtn">Cultivate Qi</button>
+                    <button id="meditateBtn" disabled>Meditate (100 Qi)</button>
+                    <button id="breakthroughBtn" disabled>Breakthrough</button>
+                    <button class="regress-btn" id="regressBtn" disabled>Regress (Rebirth)</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>Techniques & Upgrades</h2>
+                <div class="upgrades" id="upgradesContainer">
+                    <!-- Upgrades will be dynamically added here -->
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Cultivation Log</h2>
+            <div class="log" id="cultivationLog">
+                <div class="log-entry">Your journey begins anew...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        const gameState = {
+            qi: 0,
+            insights: 0,
+            daoFragments: 0,
+            regressions: 0,
+            realm: 0,
+            stage: 1,
+            clickPower: 1,
+            qiPerSecond: 0,
+            lastUpdate: Date.now(),
+            upgrades: {
+                basicTechnique: 0,
+                innerBreathing: 0,
+                qiCondensation: 0,
+                meridianOpening: 0,
+                spiritualSense: 0,
+                dantianExpansion: 0
+            }
+        };
+
+        const realms = [
+            { name: "Mortal", stages: 3, qiRequired: [100, 300, 600] },
+            { name: "Qi Gathering", stages: 9, qiRequired: [1000, 2000, 4000, 8000, 15000, 30000, 60000, 120000, 240000] },
+            { name: "Foundation Establishment", stages: 9, qiRequired: [500000, 1000000, 2000000, 4000000, 8000000, 16000000, 32000000, 64000000, 128000000] },
+            { name: "Core Formation", stages: 9, qiRequired: [250000000, 500000000, 1000000000, 2000000000, 4000000000, 8000000000, 16000000000, 32000000000, 64000000000] },
+            { name: "Nascent Soul", stages: 9, qiRequired: Array(9).fill(0).map((_, i) => 100000000000 * Math.pow(2, i)) }
+        ];
+
+        const upgradeDefinitions = {
+            basicTechnique: {
+                name: "Basic Qi Technique",
+                baseCost: 50,
+                effect: (level) => level * 1,
+                description: "Increases Qi per click",
+                costMultiplier: 1.5
+            },
+            innerBreathing: {
+                name: "Inner Breathing Method",
+                baseCost: 200,
+                effect: (level) => level * 0.5,
+                description: "Generates Qi per second",
+                costMultiplier: 1.6
+            },
+            qiCondensation: {
+                name: "Qi Condensation Art",
+                baseCost: 1000,
+                effect: (level) => level * 2,
+                description: "Greatly increases Qi per click",
+                costMultiplier: 1.7
+            },
+            meridianOpening: {
+                name: "Meridian Opening",
+                baseCost: 5000,
+                effect: (level) => level * 2,
+                description: "Increases Qi per second",
+                costMultiplier: 1.8
+            },
+            spiritualSense: {
+                name: "Spiritual Sense Training",
+                baseCost: 20000,
+                effect: (level) => level * 5,
+                description: "Greatly increases Qi per click",
+                costMultiplier: 1.9
+            },
+            dantianExpansion: {
+                name: "Dantian Expansion",
+                baseCost: 100000,
+                effect: (level) => level * 10,
+                description: "Massively increases Qi per second",
+                costMultiplier: 2.0
+            }
+        };
+
+        // Load game state
+        function loadGame() {
+            const saved = localStorage.getItem('regressorGame');
+            if (saved) {
+                const loaded = JSON.parse(saved);
+                Object.assign(gameState, loaded);
+                gameState.lastUpdate = Date.now();
+
+                // Calculate offline progress
+                const offlineTime = Math.min((Date.now() - loaded.lastUpdate) / 1000, 3600); // Max 1 hour
+                if (offlineTime > 0) {
+                    const offlineQi = Math.floor(gameState.qiPerSecond * offlineTime);
+                    if (offlineQi > 0) {
+                        gameState.qi += offlineQi;
+                        addLog(`You gained ${formatNumber(offlineQi)} Qi while away!`);
+                    }
+                }
+            }
+        }
+
+        // Save game state
+        function saveGame() {
+            gameState.lastUpdate = Date.now();
+            localStorage.setItem('regressorGame', JSON.stringify(gameState));
+        }
+
+        // Format numbers
+        function formatNumber(num) {
+            if (num < 1000) return Math.floor(num).toString();
+            if (num < 1000000) return (num / 1000).toFixed(1) + 'K';
+            if (num < 1000000000) return (num / 1000000).toFixed(1) + 'M';
+            if (num < 1000000000000) return (num / 1000000000).toFixed(1) + 'B';
+            return (num / 1000000000000).toFixed(1) + 'T';
+        }
+
+        // Calculate stats
+        function calculateStats() {
+            const daoBonus = 1 + (gameState.daoFragments * 0.05);
+
+            gameState.clickPower = (1 +
+                upgradeDefinitions.basicTechnique.effect(gameState.upgrades.basicTechnique) +
+                upgradeDefinitions.qiCondensation.effect(gameState.upgrades.qiCondensation) +
+                upgradeDefinitions.spiritualSense.effect(gameState.upgrades.spiritualSense)) * daoBonus;
+
+            gameState.qiPerSecond = (
+                upgradeDefinitions.innerBreathing.effect(gameState.upgrades.innerBreathing) +
+                upgradeDefinitions.meridianOpening.effect(gameState.upgrades.meridianOpening) +
+                upgradeDefinitions.dantianExpansion.effect(gameState.upgrades.dantianExpansion)) * daoBonus;
+        }
+
+        // Update UI
+        function updateUI() {
+            calculateStats();
+
+            document.getElementById('qi').textContent = formatNumber(gameState.qi);
+            document.getElementById('qiPerSec').textContent = gameState.qiPerSecond.toFixed(1);
+            document.getElementById('insights').textContent = formatNumber(gameState.insights);
+            document.getElementById('daoFragments').textContent = gameState.daoFragments;
+            document.getElementById('regressionCount').textContent = gameState.regressions;
+
+            const realmData = realms[gameState.realm];
+            document.getElementById('realmName').textContent = realmData.name;
+            document.getElementById('realmStage').textContent = `Stage ${gameState.stage}`;
+
+            // Update dao bonus indicator
+            if (gameState.daoFragments > 0) {
+                const bonus = document.getElementById('daoBonus');
+                bonus.style.display = 'inline-block';
+                bonus.textContent = `+${(gameState.daoFragments * 5)}% Qi`;
+            }
+
+            // Update progress bar
+            const qiNeeded = realmData.qiRequired[gameState.stage - 1];
+            const progress = Math.min((gameState.qi / qiNeeded) * 100, 100);
+            document.getElementById('realmProgress').style.width = progress + '%';
+            document.getElementById('realmProgress').textContent = `${progress.toFixed(1)}% (${formatNumber(gameState.qi)}/${formatNumber(qiNeeded)})`;
+
+            // Update buttons
+            document.getElementById('meditateBtn').disabled = gameState.qi < 100;
+            document.getElementById('breakthroughBtn').disabled = gameState.qi < qiNeeded;
+            document.getElementById('regressBtn').disabled = gameState.realm < 1;
+
+            // Update upgrades
+            renderUpgrades();
+        }
+
+        // Render upgrades
+        function renderUpgrades() {
+            const container = document.getElementById('upgradesContainer');
+            container.innerHTML = '';
+
+            for (const [key, def] of Object.entries(upgradeDefinitions)) {
+                const level = gameState.upgrades[key];
+                const cost = Math.floor(def.baseCost * Math.pow(def.costMultiplier, level));
+                const canAfford = gameState.qi >= cost;
+
+                const upgradeDiv = document.createElement('div');
+                upgradeDiv.className = 'upgrade-item';
+                upgradeDiv.innerHTML = `
+                    <div class="upgrade-header">
+                        <span class="upgrade-name">${def.name}</span>
+                        <span class="upgrade-cost">${formatNumber(cost)} Qi</span>
+                    </div>
+                    <div class="upgrade-desc">${def.description}</div>
+                    <div class="upgrade-level">Level: ${level}</div>
+                `;
+
+                const btn = document.createElement('button');
+                btn.textContent = 'Cultivate';
+                btn.disabled = !canAfford;
+                btn.onclick = () => purchaseUpgrade(key);
+                upgradeDiv.appendChild(btn);
+
+                container.appendChild(upgradeDiv);
+            }
+        }
+
+        // Purchase upgrade
+        function purchaseUpgrade(key) {
+            const def = upgradeDefinitions[key];
+            const level = gameState.upgrades[key];
+            const cost = Math.floor(def.baseCost * Math.pow(def.costMultiplier, level));
+
+            if (gameState.qi >= cost) {
+                gameState.qi -= cost;
+                gameState.upgrades[key]++;
+                addLog(`Learned ${def.name} - Level ${gameState.upgrades[key]}`);
+                updateUI();
+            }
+        }
+
+        // Cultivate (click)
+        document.getElementById('cultivateBtn').onclick = () => {
+            gameState.qi += gameState.clickPower;
+            updateUI();
+        };
+
+        // Meditate
+        document.getElementById('meditateBtn').onclick = () => {
+            if (gameState.qi >= 100) {
+                gameState.qi -= 100;
+                gameState.insights++;
+                addLog('You gained an Insight through meditation!');
+                updateUI();
+            }
+        };
+
+        // Breakthrough
+        document.getElementById('breakthroughBtn').onclick = () => {
+            const realmData = realms[gameState.realm];
+            const qiNeeded = realmData.qiRequired[gameState.stage - 1];
+
+            if (gameState.qi >= qiNeeded) {
+                gameState.qi -= qiNeeded;
+
+                if (gameState.stage < realmData.stages) {
+                    gameState.stage++;
+                    addLog(`Breakthrough! Advanced to ${realmData.name} Stage ${gameState.stage}!`);
+                } else if (gameState.realm < realms.length - 1) {
+                    gameState.realm++;
+                    gameState.stage = 1;
+                    const newRealm = realms[gameState.realm];
+                    addLog(`MAJOR BREAKTHROUGH! Entered the ${newRealm.name} Realm!`);
+                } else {
+                    addLog('You have reached the peak of cultivation!');
+                }
+
+                updateUI();
+            }
+        };
+
+        // Regress
+        document.getElementById('regressBtn').onclick = () => {
+            if (confirm('Regress and return to the beginning? You will gain permanent Dao Fragments based on your progress.')) {
+                const fragments = gameState.realm + Math.floor(gameState.insights / 10);
+                gameState.daoFragments += fragments;
+                gameState.regressions++;
+
+                addLog(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
+                addLog(`REGRESSION ${gameState.regressions}: You gained ${fragments} Dao Fragments!`);
+                addLog(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
+                addLog('Once more, you awaken as a mortal...');
+
+                // Reset progress but keep dao fragments and regressions
+                gameState.qi = 0;
+                gameState.insights = 0;
+                gameState.realm = 0;
+                gameState.stage = 1;
+                gameState.upgrades = {
+                    basicTechnique: 0,
+                    innerBreathing: 0,
+                    qiCondensation: 0,
+                    meridianOpening: 0,
+                    spiritualSense: 0,
+                    dantianExpansion: 0
+                };
+
+                updateUI();
+            }
+        };
+
+        // Add log entry
+        function addLog(message) {
+            const log = document.getElementById('cultivationLog');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            log.insertBefore(entry, log.firstChild);
+
+            // Keep only last 50 entries
+            while (log.children.length > 50) {
+                log.removeChild(log.lastChild);
+            }
+        }
+
+        // Game loop
+        function gameLoop() {
+            const now = Date.now();
+            const delta = (now - gameState.lastUpdate) / 1000;
+            gameState.lastUpdate = now;
+
+            if (gameState.qiPerSecond > 0) {
+                gameState.qi += gameState.qiPerSecond * delta;
+            }
+
+            updateUI();
+        }
+
+        // Initialize
+        loadGame();
+        updateUI();
+        setInterval(gameLoop, 100);
+        setInterval(saveGame, 5000);
+
+        // Save on page unload
+        window.addEventListener('beforeunload', saveGame);
+    </script>
+</body>
+</html>
